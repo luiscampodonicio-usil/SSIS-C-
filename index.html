@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curso Práctico: C# y Data Flow en SSIS 2022</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --code-bg: #0b1120;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background-color: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      overflow-y: auto;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+      display: block;
+    }
+
+    .progress-box {
+      background: var(--surface-2);
+      padding: 0.85rem;
+      border-radius: 8px;
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--border);
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 0.4rem;
+      color: var(--text-muted);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--success);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .nav-group-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 1rem 0 0.4rem 0.5rem;
+      font-weight: 700;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      margin-bottom: 0.2rem;
+      transition: background 0.2s;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1rem;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 90;
+    }
+
+    .menu-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    /* Main Content */
+    .main {
+      margin-left: 280px;
+      flex: 1;
+      padding: 2rem 2.5rem;
+      max-width: 1100px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 {
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+      color: #fff;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pill:hover, .pill.active {
+      background: var(--accent-dark);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .day-section {
+      margin-bottom: 3rem;
+    }
+
+    .day-header {
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.6rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .day-header h2 {
+      font-size: 1.4rem;
+      color: var(--accent);
+    }
+
+    .badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .check-lab {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      background: var(--surface-2);
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .check-lab input {
+      accent-color: var(--success);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .concept-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 0.9rem 1rem;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+    }
+
+    .warning-box {
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 3px solid var(--warning);
+      padding: 0.85rem 1rem;
+      border-radius: 0 6px 6px 0;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      color: #fde68a;
+    }
+
+    .steps-list {
+      margin: 0.75rem 0 1rem 1.25rem;
+      font-size: 0.93rem;
+      color: #e2e8f0;
+    }
+
+    .steps-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    .code-wrapper {
+      position: relative;
+      margin: 1rem 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+    }
+
+    .code-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #162032;
+      padding: 0.4rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+
+    .copy-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    pre {
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: "Cascadia Code", Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    table.comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.88rem;
+    }
+
+    table.comp-table th, table.comp-table td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.8rem;
+      text-align: left;
+    }
+
+    table.comp-table th {
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+
+    code.inline {
+      background: var(--code-bg);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 0.85em;
+      color: #7dd3fc;
+    }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .mobile-header {
+        display: flex;
+      }
+      .main {
+        margin-left: 0;
+        padding: 4.75rem 1.1rem 2rem 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Top Bar -->
+  <div class="mobile-header">
+    <span class="brand">⚡ SSIS 2022 + C# Lab</span>
+    <button class="menu-btn" onclick="toggleSidebar()">☰ Menú</button>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">⚡ SSIS 2022 + C# Lab</div>
+    <span class="brand-sub">Migración 2008 → 2022 & Data Flow</span>
+
+    <div class="progress-box">
+      <div class="progress-label">
+        <span>Progreso del Taller</span>
+        <span id="progress-text">0 / 9</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <input type="text" id="searchInput" class="search-input" placeholder="Buscar componente o tema..." onkeyup="filterContent()" />
+
+    <div class="nav-group-title">Preparación</div>
+    <a href="#setup-sql" class="nav-link" onclick="closeSidebarMobile()">0. Script SQL Server 2022</a>
+
+    <div class="nav-group-title">Día 1: C# Core & Script Task</div>
+    <a href="#lab-1-1" class="nav-link" onclick="closeSidebarMobile()">Lab 1.1: Sintaxis C#, Nulos y Variables</a>
+    <a href="#lab-1-2" class="nav-link" onclick="closeSidebarMobile()">Lab 1.2: Archivos (System.IO) y Errores</a>
+
+    <div class="nav-group-title">Día 2: SQL en C# & Transformaciones</div>
+    <a href="#lab-2-1" class="nav-link" onclick="closeSidebarMobile()">Lab 2.1: ADO.NET en C# (TLS/SSL)</a>
+    <a href="#lab-2-2" class="nav-link" onclick="closeSidebarMobile()">Lab 2.2: Data Conversion, Derived & Audit</a>
+    <a href="#lab-2-3" class="nav-link" onclick="closeSidebarMobile()">Lab 2.3: Script Component (Fila a Fila)</a>
+    <a href="#lab-2-4" class="nav-link" onclick="closeSidebarMobile()">Lab 2.4: Term Extraction (Minería Texto)</a>
+
+    <div class="nav-group-title">Día 3: Cruces, Uniones y Flujos</div>
+    <a href="#lab-3-1" class="nav-link" onclick="closeSidebarMobile()">Lab 3.1: Multicast y Lookup (Caché)</a>
+    <a href="#lab-3-2" class="nav-link" onclick="closeSidebarMobile()">Lab 3.2: Sort y Merge Join</a>
+    <a href="#lab-3-3" class="nav-link" onclick="closeSidebarMobile()">Lab 3.3: Union All vs Union Estricto</a>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <section class="hero">
+      <h1>Curso Práctico: C# y Componentes Data Flow en SSIS 2022</h1>
+      <p>Guía de laboratorio orientada a la migración de paquetes de SQL Server 2008 (.NET 3.5) a SQL Server 2022 (.NET 4.8). Todos los ejemplos incluyen comentarios detallados de sintaxis C# desde cero.</p>
+    </section>
+
+    <div class="filter-pills">
+      <button class="pill active" onclick="filterDay('all', this)">Todos los Módulos</button>
+      <button class="pill" onclick="filterDay('setup', this)">0. Setup SQL</button>
+      <button class="pill" onclick="filterDay('day1', this)">Día 1: C# & Archivos</button>
+      <button class="pill" onclick="filterDay('day2', this)">Día 2: Transformaciones</button>
+      <button class="pill" onclick="filterDay('day3', this)">Día 3: Lookup, Join & Union</button>
+    </div>
+
+    <!-- SETUP SQL -->
+    <section class="day-section" id="setup-sql" data-day="setup">
+      <div class="day-header">
+        <h2>0. Preparación del Entorno (SQL Server 2022 + Carpetas)</h2>
+        <span class="badge">Prerrequisito</span>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Crear Base de Datos de Laboratorio y Carpetas Locales</div>
+        </div>
+        <div class="concept-box">
+          <strong>Objetivo:</strong> Antes de abrir Visual Studio 2026, crea una carpeta local <code class="inline">C:\SSIS_Lab\Entrada</code> y <code class="inline">C:\SSIS_Lab\Procesados</code>, y ejecuta este script T-SQL en SSMS sobre tu instancia local de SQL Server 2022.
+        </div>
+        <div class="code-wrapper">
+          <div class="code-topbar">
+            <span>T-SQL (Ejecutar en SSMS)</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar código</button>
+          </div>
+          <pre>CREATE DATABASE SSIS_Migracion_Lab;
+GO
+USE SSIS_Migracion_Lab;
+GO
+
+-- 1. Tabla maestra de Clientes (para Lookup y Merge Join)
+CREATE TABLE dbo.DimClientes (
+    ClienteID INT PRIMARY KEY,
+    CodigoCliente VARCHAR(20) NOT NULL,
+    NombreCompleto NVARCHAR(100) NOT NULL,
+    Segmento VARCHAR(30) NOT NULL,
+    Activo BIT NOT NULL
+);
+
+INSERT INTO dbo.DimClientes VALUES
+(1, 'CLI-001', N'Ana María Torres', 'Corporativo', 1),
+(2, 'CLI-002', N'Carlos Mendoza', 'PYME', 1),
+(3, 'CLI-003', N'Lucía Fernández', 'Retail', 0);
+
+-- 2. Tabla de Ventas Staging (datos sucios/texto para Data Conversion y Derived Column)
+CREATE TABLE dbo.StgVentas_SucursalA (
+    VentaID VARCHAR(10),
+    CodigoCliente VARCHAR(20),
+    FechaVentaTexto VARCHAR(20),
+    MontoTexto VARCHAR(20),
+    ComentarioCliente NVARCHAR(250)
+);
+
+INSERT INTO dbo.StgVentas_SucursalA VALUES
+('1001', 'CLI-001', '2026-11-01', '1500.50', N'Excelente servicio técnico y rápida entrega del servidor'),
+('1002', 'CLI-002', '2026-11-02', '850.00',  N'El soporte técnico fue lento pero el producto funciona bien'),
+('1003', 'CLI-999', '2026-11-03', '320.75',  N'Cliente nuevo solicita factura electrónica y entrega urgente');
+
+-- 3. Segunda fuente de ventas (para Union All / Merge Join)
+CREATE TABLE dbo.StgVentas_SucursalB (
+    VentaID INT,
+    CodigoCliente VARCHAR(20),
+    FechaVenta DATE,
+    Monto DECIMAL(10,2),
+    ComentarioCliente NVARCHAR(250)
+);
+
+INSERT INTO dbo.StgVentas_SucursalB VALUES
+(1002, 'CLI-002', '2026-11-02', 850.00, N'Registro duplicado intencional para probar Union vs Union All'),
+(2001, 'CLI-003', '2026-11-05', 2100.00, N'Renovación anual de licencias y soporte técnico prioritario');
+
+-- 4. Tabla Destino Final con columnas de Auditoría
+CREATE TABLE dbo.FactVentas_Final (
+    VentaID INT,
+    ClienteID INT NULL,
+    CodigoCliente VARCHAR(20),
+    NombreCliente NVARCHAR(100),
+    FechaVenta DATE,
+    Monto DECIMAL(10,2),
+    ImpuestoIGV DECIMAL(10,2),
+    OrigenSucursal VARCHAR(20),
+    PaqueteNombre NVARCHAR(100),
+    FechaEjecucion DATETIME
+);
+
+-- 5. Tabla para resultados de Term Extraction
+CREATE TABLE dbo.AnalisisTerminos (
+    Termino NVARCHAR(150),
+    Frecuencia INT
+);
+GO</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- DÍA 1 -->
+    <section class="day-section" id="day1" data-day="day1">
+      <div class="day-header">
+        <h2>Día 1: Sintaxis C# desde Cero, Nulos y Script Task</h2>
+        <span class="badge">Control Flow + System.IO</span>
+      </div>
+
+      <!-- LAB 1.1 -->
+      <div class="card" id="lab-1-1">
+        <div class="card-header">
+          <div class="card-title">Lab 1.1: Variables SSIS, Casting, Nulos y Cadenas en C#</div>
+          <label class="check-lab">
+            <input type="checkbox" data-lab="lab-1-1" onchange="updateProgress()" /> Completado
+          </label>
+        </div>
+
+        <div class="concept-box">
+          <strong>Concepto Clave:</strong> En SSIS, las variables se guardan en la colección <code class="inline">Dts.Variables</code> como tipo genérico <code class="inline">object</code>. C# es fuertemente tipado: debes convertir explícitamente cada dato antes de operarlo y validar siempre si es <code class="inline">null</code> o vacío.
+        </div>
+
+        <ol class="steps-list">
+          <li>En Visual Studio 2026, crea un proyecto <strong>Integration Services Project</strong> llamado <code class="inline">TallerSSIS2022</code>.</li>
+          <li>Crea 3 variables de paquete (clic derecho en el fondo del Control Flow &gt; <em>Variables</em>):
+            <br>• <code class="inline">User::RutaBase</code> (String) = <code class="inline">C:\SSIS_Lab</code>
+            <br>• <code class="inline">User::FechaCorte</code> (String) = <code class="inline">2026-12-01</code>
+            <br>• <code class="inline">User::MensajeSalida</code> (String) = <code class="inline">""</code>
+          </li>
+          <li>Arrastra un <strong>Script Task</strong> al Control Flow. En sus propiedades:
+            <br>• <code class="inline">ScriptLanguage</code>: Microsoft Visual C# 2022 (o 2019).
+            <br>• <code class="inline">ReadOnlyVariables</code>: <code class="inline">User::RutaBase,User::FechaCorte</code>
+            <br>• <code class="inline">ReadWriteVariables</code>: <code class="inline">User::MensajeSalida</code>
+          </li>
+          <li>Haz clic en <strong>Edit Script...</strong> y reemplaza el método <code class="inline">Main()</code> con el siguiente código:</li>
+        </ol>
+
+        <div class="code-wrapper">
+          <div class="code-topbar">
+            <span>C# — Script Task (Sintaxis comentada desde cero)</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar código</button>
+          </div>
+          <pre>using System;
+using Microsoft.SqlServer.Dts.Runtime; // Librería base para interactuar con SSIS
+
+namespace ST_FundamentosCSharp
+{
+    [Microsoft.SqlServer.Dts.Tasks.ScriptTask.SSISScriptTaskEntryPointAttribute]
+    public partial class ScriptMain : Microsoft.SqlServer.Dts.Tasks.ScriptTask.VSTARTScriptObjectModelBase
+    {
+        // El método Main() es el punto de entrada obligatorio que ejecuta SSIS
+        public void Main()
+        {
+            // Bloque try-catch: captura cualquier error para reportarlo limpiamente a SSIS
+            try
+            {
+                // 1. LECTURA DE VARIABLES Y CASTING
+                // .Value devuelve un 'object', por eso usamos .ToString() para convertirlo a texto (string)
+                string rutaBase = Dts.Variables["User::RutaBase"].Value.ToString();
+                string fechaTexto = Dts.Variables["User::FechaCorte"].Value.ToString();
+
+                // 2. VALIDACIÓN DE NULOS O CADENAS VACÍAS
+                // string.IsNullOrWhiteSpace verifica si es null, "" o solo espacios en blanco
+                if (string.IsNullOrWhiteSpace(rutaBase))
+                {
+                    // Lanzamos una excepción manual si falta un dato crítico
+                    throw new Exception("La variable User::RutaBase no puede estar vacía.");
+                }
+
+                // 3. CONVERSIÓN DE FECHAS Y TIPOS NULLABLE
+                // 'DateTime?' (con signo de interrogación) indica que la fecha puede aceptar valor null
+                DateTime? fechaParseada = null;
+                DateTime fechaTemporal;
+
+                // DateTime.TryParse intenta convertir texto a fecha sin lanzar error si falla (devuelve true/false)
+                if (DateTime.TryParse(fechaTexto, out fechaTemporal))
+                {
+                    fechaParseada = fechaTemporal;
+                }
+                else
+                {
+                    // Si la fecha venía mal formada, asignamos la fecha actual del sistema
+                    fechaParseada = DateTime.Now;
+                }
+
+                // 4. INTERPOLACIÓN DE CADENAS ($"...")
+                // En C# moderno (SSIS 2022), el símbolo $ permite insertar variables dentro de {llaves}
+                // Reemplaza las antiguas concatenaciones con '+' o String.Format de SSIS 2008
+                string rutaCompleta = $@"{rutaBase}\Entrada\ventas_{fechaParseada.Value:yyyyMMdd}.csv";
+
+                // 5. ESCRITURA EN VARIABLE DE SSIS (ReadWriteVariables)
+                Dts.Variables["User::MensajeSalida"].Value = $"Ruta generada correctamente: {rutaCompleta}";
+
+                // 6. INDICAR ÉXITO AL MOTOR DE SSIS (Obligatorio en todo Script Task)
+                Dts.TaskResult = (int)ScriptResults.Success;
+            }
+            catch (Exception ex)
+            {
+                // FireError registra el error en el log oficial de SSIS / SSISDB
+                Dts.Events.FireError(0, "Script Task Lab 1.1", ex.Message, string.Empty, 0);
+                
+                // Marcamos la tarea en rojo (Failure)
+                Dts.TaskResult = (int)ScriptResults.Failure;
+            }
+        }
+
+        #region ScriptResults declaration
+        enum ScriptResults
+        {
+            Success = Microsoft.SqlServer.Dts.Runtime.DTSExecResult.Success,
+            Failure = Microsoft.SqlServer.Dts.Runtime.DTSExecResult.Failure
+        };
+        #endregion
+    }
+}</pre>
+        </div>
+      </div>
+
+      <!-- LAB 1.2 -->
+      <div class="card" id="lab-1-2">
+        <div class="card-header">
+          <div class="card-title">Lab 1.2: Manipulación de Archivos con System.IO (Patrón Típico 2008 → 2022)</div>
+          <label class="check-lab">
+            <input type="checkbox" data-lab="lab-1-2" onchange="updateProgress()" /> Completado
+          </label>
+        </div>
+
+        <div class="concept-box">
+          <strong>Concepto Clave:</strong> Muchos paquetes de SSIS 2008 usaban C# para verificar si existían archivos antes de iniciar un Data Flow, leer encabezados o mover archivos ya procesados. En .NET 4.8 usamos <code class="inline">System.IO</code> (<code class="inline">Directory</code>, <code class="inline">File</code>, <code class="inline">Path</code>).
+        </div>
+
+        <ol class="steps-list">
+          <li>Crea un archivo de texto vacío en <code class="inline">C:\SSIS_Lab\Entrada\reporte_2026.txt</code>.</li>
+          <li>Crea una variable entera <code class="inline">User::CantidadArchivos</code> (Int32) = <code class="inline">0</code>.</li>
+          <li>En un nuevo <strong>Script Task</strong>, pasa <code class="inline">User::RutaBase</code> como ReadOnly y <code class="inline">User::CantidadArchivos</code> como ReadWrite.</li>
+        </ol>
+
+        <div class="code-wrapper">
+          <div class="code-topbar">
+            <span>C# — System.IO (Lectura, conteo y movimiento seguro de archivos)</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar código</button>
+          </div>
+          <pre>using System;
+using System.IO; // Namespace indispensable para trabajar con archivos y carpetas
+using Microsoft.SqlServer.Dts.Runtime;
+
+public void Main()
+{
+    try
+    {
+        string rutaBase = Dts.Variables["User::RutaBase"].Value.ToString();
+        
+        // Path.Combine une rutas evitando problemas de barras invertidas duplicadas (\)
+        string carpetaEntrada = Path.Combine(rutaBase, "Entrada");
+        string carpetaProcesados = Path.Combine(rutaBase, "Procesados");
+
+        // Verificar si la carpeta existe; si no, crearla
+        if (!Directory.Exists(carpetaProcesados))
+        {
+            Directory.CreateDirectory(carpetaProcesados);
+        }
+
+        // Directory.GetFiles devuelve un arreglo (string[]) con las rutas de los archivos .txt
+        string[] archivos = Directory.GetFiles(carpetaEntrada, "*.txt");
+
+        // Guardamos el conteo en la variable de SSIS (.Length devuelve el tamaño del arreglo)
+        Dts.Variables["User::CantidadArchivos"].Value = archivos.Length;
+
+        // Bucle foreach: recorre cada elemento de la colección 'archivos' uno por uno
+        foreach (string archivoOrigen in archivos)
+        {
+            // Path.GetFileName extrae solo "reporte_2026.txt" de toda la ruta completa
+            string nombreArchivo = Path.GetFileName(archivoOrigen);
+            string archivoDestino = Path.Combine(carpetaProcesados, nombreArchivo);
+
+            // Si ya existe un archivo con el mismo nombre en destino, lo borramos antes de mover
+            if (File.Exists(archivoDestino))
+            {
+                File.Delete(archivoDestino);
+            }
+
+            // Mover el archivo
+            File.Move(archivoOrigen, archivoDestino);
+            
+            // FireInformation escribe un mensaje informativo en la pestaña "Progress" de Visual Studio
+            bool fireAgain = false;
+            Dts.Events.FireInformation(0, "System.IO Lab", $"Archivo movido: {nombreArchivo}", "", 0, ref fireAgain);
+        }
+
+        Dts.TaskResult = (int)ScriptResults.Success;
+    }
+    catch (Exception ex)
+    {
+        Dts.Events.FireError(0, "System.IO Lab", ex.Message, string.Empty, 0);
+        Dts.TaskResult = (int)ScriptResults.Failure;
+    }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- DÍA 2 -->
+    <section class="day-section" id="day2" data-day="day2">
+      <div class="day-header">
+        <h2>Día 2: ADO.NET en C# y Transformaciones de Data Flow</h2>
+        <span class="badge">Data Conversion • Derived Column • Audit • Script Component • Term Extraction</span>
+      </div>
+
+      <!-- LAB 2.1 -->
+      <div class="card" id="lab-2-1">
+        <div class="card-header">
+          <div class="card-title">Lab 2.1: Ejecutar SQL desde C# con ADO.NET y Connection Manager</div>
+          <label class="check-lab">
+            <input type="checkbox" data-lab="lab-2-1" onchange="updateProgress()" /> Completado
+          </label>
+        </div>
+
+        <div class="concept-box">
+          <strong>Punto Crítico de Migración:</strong> En SSIS 2008 se reutilizaba el <em>Connection Manager</em> de SSIS dentro de C#. Para que funcione en SSIS 2022, la conexión debe ser de tipo <strong>ADO.NET</strong> (no OLE DB) y tener habilitado <code class="inline">TrustServerCertificate=True</code> si usas certificado autofirmado local.
+        </div>
+
+        <ol class="steps-list">
+          <li>En el panel inferior <em>Connection Managers</em>, crea una nueva conexión <strong>ADO.NET</strong> hacia <code class="inline">localhost</code> &gt; base de datos <code class="inline">SSIS_Migracion_Lab</code> y llámala <code class="inline">CN_ADONET_Lab</code>.</li>
+          <li>Crea un <strong>Script Task</strong> para consultar cuántos clientes activos hay en <code class="inline">DimClientes</code> usando <code class="inline">SqlCommand</code>.</li>
+        </ol>
+
+        <div class="code-wrapper">
+          <div class="code-topbar">
+            <span>C# — System.Data.SqlClient (Consulta escalar segura)</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar código</button>
+          </div>
+          <pre>using System;
+using System.Data.SqlClient; // Necesario para SqlConnection y SqlCommand
+using Microsoft.SqlServer.Dts.Runtime;
+
+public void Main()
+{
+    SqlConnection conn = null;
+
+    try
+    {
+        // 1. Obtener la conexión ADO.NET definida en el paquete SSIS
+        // El paréntesis (SqlConnection) es un "casting" explícito de object a SqlConnection
+        conn = (SqlConnection)Dts.Connections["CN_ADONET_Lab"].AcquireConnection(Dts.Transaction);
+
+        string sql = "SELECT COUNT(*) FROM dbo.DimClientes WHERE Activo = @Activo";
+
+        // 2. El bloque 'using' garantiza que el comando se libere de memoria al terminar
+        using (SqlCommand cmd = new SqlCommand(sql, conn))
+        {
+            // Uso de parámetros (@Activo) para evitar Inyección SQL y problemas de formato
+            cmd.Parameters.AddWithValue("@Activo", 1);
+
+            // ExecuteScalar() devuelve la primera columna de la primera fila (ideal para COUNT o SUM)
+            object resultado = cmd.ExecuteScalar();
+
+            // Convert.ToInt32 transforma el object devuelto por SQL a un entero de C#
+            int totalActivos = (resultado != null && resultado != DBNull.Value) ? Convert.ToInt32(resultado) : 0;
+
+            bool fireAgain = false;
+            Dts.Events.FireInformation(0, "ADO.NET Lab", $"Clientes activos encontrados: {totalActivos}", "", 0, ref fireAgain);
+        }
+
+        Dts.TaskResult = (int)ScriptResults.Success;
+    }
+    catch (Exception ex)
+    {
+        Dts.Events.FireError(0, "ADO.NET Lab", ex.Message, string.Empty, 0);
+        Dts.TaskResult = (int)ScriptResults.Failure;
+    }
+    finally
+    {
+        // El bloque 'finally' SIEMPRE se ejecuta (haya error o no).
+        // Es vital liberar la conexión para no dejar sesiones colgadas en SQL Server.
+        if (conn != null)
+        {
+            Dts.Connections["CN_ADONET_Lab"].ReleaseConnection(conn);
+        }
+    }
+}</pre>
+        </div>
+      </div>
+
+      <!-- LAB 2.2 -->
+      <div class="card" id="lab-2-2">
+        <div class="card-header">
+          <div class="card-title">Lab 2.2: Data Conversion, Derived Column y Audit</div>
+          <label class="check-lab">
+            <input type="checkbox" data-lab="lab-2-2" onchange="updateProgress()" /> Completado
+          </label>
+        </div>
+
+        <div class="concept-box">
+          <strong>Componentes involucrados:</strong>
+          <br>• <strong>Data Conversion:</strong> Cambia tipos de datos en el buffer (ej. <code class="inline">DT_STR</code> a <code class="inline">DT_I4</code> o <code class="inline">DT_NUMERIC</code>) sin escribir código C#.
+          <br>• <strong>Derived Column:</strong> Crea nuevas columnas calculadas o limpia espacios/nulos usando expresiones SSIS.
+          <br>• <strong>Audit:</strong> Inyecta metadatos de ejecución del paquete (<code class="inline">PackageName</code>, <code class="inline">ExecutionStartTime</code>, <code class="inline">MachineName</code>) directamente al flujo de datos.
+        </div>
+
+        <ol class="steps-list">
+          <li>Crea una conexión <strong>OLE DB</strong> llamada <code class="inline">CN_OLEDB_Lab</code> hacia <code class="inline">SSIS_Migracion_Lab</code>.</li>
+          <li>Arrastra un <strong>Data Flow Task</strong> al Control Flow y haz doble clic para entrar en él.</li>
+          <li>Agrega un <strong>OLE DB Source</strong> apuntando a la tabla <code class="inline">dbo.StgVentas_SucursalA</code> (recuerda que sus columnas son texto <code class="inline">VARCHAR</code>).</li>
+          <li>Conecta un componente <strong>Data Conversion</strong> y configura estas conversiones:
+            <br>• <code class="inline">VentaID</code> → Alias: <code class="inline">VentaID_Int</code> | Tipo: <code class="inline">four-byte signed integer [DT_I4]</code>
+            <br>• <code class="inline">FechaVentaTexto</code> → Alias: <code class="inline">FechaVenta_Date</code> | Tipo: <code class="inline">database date [DT_DBDATE]</code>
+            <br>• <code class="inline">MontoTexto</code> → Alias: <code class="inline">Monto_Dec</code> | Tipo: <code class="inline">decimal [DT_DECIMAL]</code> (Scale: 2)
+          </li>
+          <li>Conecta un componente <strong>Derived Column</strong> después de Data Conversion y agrega 2 columnas nuevas:
+            <br>• <code class="inline">ImpuestoIGV</code>: <code class="inline">ROUND([Monto_Dec] * 0.18, 2)</code>
+            <br>• <code class="inline">CodigoClienteLimpio</code>: <code class="inline">TRIM(UPPER([CodigoCliente]))</code>
+          </li>
+          <li>Conecta un componente <strong>Audit</strong> y selecciona:
+            <br>• <code class="inline">Audit Type: Package name</code> → Output Column Name: <code class="inline">PaqueteNombre</code>
+            <br>• <code class="inline">Audit Type: Execution start time</code> → Output Column Name: <code class="inline">FechaEjecucion</code>
+          </li>
+        </ol>
+      </div>
+
+      <!-- LAB 2.3 -->
+      <div class="card" id="lab-2-3">
+        <div class="card-header">
+          <div class="card-title">Lab 2.3: Script Component (Transformación Fila a Fila en C#)</div>
+          <label class="check-lab">
+            <input type="checkbox" data-lab="lab-2-3" onchange="updateProgress()" /> Completado
+          </label>
+        </div>
+
+        <div class="concept-box">
+          <strong>Diferencia clave con Script Task:</strong> Aquí no existe <code class="inline">Main()</code>. El código corre dentro de <code class="inline">Input0_ProcessInputRow(Input0Buffer Row)</code> una vez por cada registro que fluye por la tubería. Cada columna tiene una propiedad booleana <code class="inline">Row.NombreColumna_IsNull</code>.
+        </div>
+
+        <ol class="steps-list">
+          <li>Continuando el flujo del Lab 2.2 (después de <em>Audit</em>), arrastra un <strong>Script Component</strong> y elige el tipo <strong>Transformation</strong>.</li>
+          <li>Ábrelo, ve a <strong>Input Columns</strong> y marca <code class="inline">Monto_Dec</code> y <code class="inline">ComentarioCliente</code> (ReadOnly).</li>
+          <li>Ve a <strong>Inputs and Outputs</strong> &gt; despliega <em>Output 0</em> &gt; <em>Output Columns</em> &gt; clic en <strong>Add Column</strong>:
+            <br>• Nombre: <code class="inline">CategoriaVenta</code> | DataType: <code class="inline">string [DT_STR]</code> | Length: <code class="inline">20</code>.
+          </li>
+          <li>En la pestaña <em>Script</em>, haz clic en <strong>Edit Script...</strong> y pega este código:</li>
+        </ol>
+
+        <div class="code-wrapper">
+          <div class="code-topbar">
+            <span>C# — Script Component (Transformación por fila)</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copiar código</button>
+          </div>
+          <pre>using System;
+using System.Data;
+using Microsoft.SqlServer.Dts.Pipeline.Wrapper;
+using Microsoft.SqlServer.Dts.Runtime.Wrapper;
+
+[Microsoft.SqlServer.Dts.Pipeline.SSISScriptComponentEntryPointAttribute]
+public class ScriptMain : UserComponent
+{
+    // Variable privada a nivel de clase para contar filas procesadas en memoria
+    private int contadorFilas = 0;
+
+    // Se ejecuta UNA SOLA VEZ antes de empezar a leer filas
+    public override void PreExecute()
+    {
+        base.PreExecute();
+        contadorFilas = 0;
+    }
+
+    // Se ejecuta UNA VEZ POR CADA FILA que entra al componente
+    public override void Input0_ProcessInputRow(Input0Buffer Row)
+    {
+        contadorFilas++;
+
+        // 1. Siempre verificar si la columna de entrada es nula antes de leer su valor
+        if (Row.MontoDec_IsNull)
+        {
+            Row.CategoriaVenta = "SIN MONTO";
+        }
+        else
+        {
+            // Clasificación condicional según el monto convertido
+            if (Row.MontoDec >= 1000m) // La 'm' indica literal decimal en C#
+            {
+                Row.CategoriaVenta = "ALTA";
+            }
+            else if (Row.MontoDec >= 500m)
+            {
+                Row.CategoriaVenta = "MEDIA";
+            }
+            else
+            {
+                Row.CategoriaVenta = "BAJA";
+            }
+        }
+    }
+
+    // Se ejecuta UNA SOLA VEZ después de procesar todas las filas
+    public override void PostExecute()
+    {
+        base.PostExecute();
+        bool fireAgain = false;
+        ComponentMetaData.FireInformation(0, "Script Component", $"Total filas clasificadas: {contadorFilas}", "", 0, ref fireAgain);
+    }
+}</pre>
+        </div>
+      </div>
+
+      <!-- LAB 2.4 -->
+      <div class="card" id="lab-2-4">
+        <div class="card-header">
+          <div class="card-title">Lab 2.4: Term Extraction (Extracción de Términos de Texto)</div>
+          <label class="check-lab">
+            <input type="checkbox" data-lab="lab-2-4" onchange="updateProgress()" /> Completado
+          </label>
+        </div>
+
+        <div class="concept-box">
+          <strong>¿Qué hace Term Extraction?</strong> Analiza una columna de texto (<code class="inline">DT_WSTR</code> o <code class="inline">DT_NTEXT</code>, como comentarios de clientes), extrae sustantivos o frases nominales clave y calcula su frecuencia o puntuación TF-IDF.
+        </div>
+
+        <div class="warning-box">
+          <strong>Nota importante en SSIS 2022:</strong> Term Extraction solo acepta columnas Unicode (<code class="inline">DT_WSTR</code> / <code class="inline">NVARCHAR</code>). Además, en ambientes Enterprise de SQL Server requiere la edición Standard/Enterprise en ejecución fuera de Visual Studio.
+        </div>
+
+        <ol class="steps-list">
+          <li>Crea un nuevo <strong>Data Flow Task</strong> en tu paquete.</li>
+          <li>Agrega un <strong>OLE DB Source</strong> leyendo <code class="inline">dbo.StgVentas_SucursalA</code>.</li>
+          <li>Arrastra el componente <strong>Term Extraction</strong> desde la sección <em>Other Transforms</em> de la caja de herramientas.</li>
+          <li>Configúralo así:
+            <br>• <strong>Term Extraction tab:</strong> Marca la columna <code class="inline">ComentarioCliente</code> (debe ser <code class="inline">DT_WSTR</code>).
+            <br>• <strong>Configuration tab:</strong> Word or phrase = <em>Noun and noun phrase</em> | Score type = <em>Frequency</em> | Frequency threshold = <code class="inline">1</code>.
+          </li>
+          <li>Conecta la salida de <em>Term Extraction</em> hacia un <strong>OLE DB Destination</strong> apuntando a la tabla <code class="inline">dbo.AnalisisTerminos</code> (mapeando <code class="inline">Term</code> → <code class="inline">Termino</code> y <code class="inline">Score</code> → <code class="inline">Frecuencia</code>).</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- DÍA 3 -->
+    <section class="day-section" id="day3" data-day="day3">
+      <div class="day-header">
+        <h2>Día 3: Cruces, Uniones y Bifurcación de Flujos</h2>
+        <span class="badge">Multicast • Lookup • Sort • Merge Join • Union All vs Union</span>
+      </div>
+
+      <!-- LAB 3.1 -->
+      <div class="card" id="lab-3-1">
+        <div class="card-header">
+          <div class="card-title">Lab 3.1: Multicast y Lookup (Manejo de Coincidencias y No Match)</div>
+          <label class="check-lab">
+            <input type="checkbox" data-lab="lab-3-1" onchange="updateProgress()" /> Completado
+          </label>
+        </div>
+
+        <div class="concept-box">
+          <strong>Conceptos Clave:</strong>
+          <br>• <strong>Multicast:</strong> Clona exactamente el mismo flujo de datos hacia múltiples salidas paralelas (ej. una rama va a auditoría/archivo y otra continúa hacia transformación y carga).
+          <br>• <strong>Lookup:</strong> Equivalente a un <code class="inline">LEFT JOIN</code> o <code class="inline">INNER JOIN</code> en memoria contra una tabla de referencia (<code class="inline">DimClientes</code>) para traer el <code class="inline">ClienteID</code> y <code class="inline">NombreCompleto</code>.
+        </div>
+
+        <ol class="steps-list">
+          <li>En un nuevo <strong>Data Flow Task</strong>, carga <code class="inline">dbo.StgVentas_SucursalB</code> mediante un <strong>OLE DB Source</strong>.</li>
+          <li>Conéctalo a un componente <strong>Multicast</strong>. De este saldrán 2 flechas:
+            <br>• <strong>Salida 1:</strong> Conéctala a un componente <strong>Lookup</strong>.
+            <br>• <strong>Salida 2:</strong> Déjala disponible o conéctala a un <em>Row Count</em> / archivo plano de respaldo para verificar cómo se duplica el flujo.
+          </li>
+          <li>Configura el <strong>Lookup</strong>:
+            <br>• <strong>General:</strong> Cache mode = <em>Full cache</em> | Connection type = <em>OLE DB connection manager</em> | Specify how to handle rows with no matching entries = <strong>Ignore failure</strong> (esto hace que si un cliente no existe, devuelva <code class="inline">NULL</code> en lugar de romper el paquete).
+            <br>• <strong>Connection:</strong> Selecciona <code class="inline">CN_OLEDB_Lab</code> y la tabla <code class="inline">dbo.DimClientes</code>.
+            <br>• <strong>Columns:</strong> Arrastra <code class="inline">CodigoCliente</code> (izquierda) hacia <code class="inline">CodigoCliente</code> (derecha). Marca las casillas de <code class="inline">ClienteID</code> y <code class="inline">NombreCompleto</code> para agregarlas como columnas de salida.
+          </li>
+        </ol>
+      </div>
+
+      <!-- LAB 3.2 -->
+      <div class="card" id="lab-3-2">
+        <div class="card-header">
+          <div class="card-title">Lab 3.2: Sort y Merge Join (Cruce Ordenado de Dos Fuentes)</div>
+          <label class="check-lab">
+            <input type="checkbox" data-lab="lab-3-2" onchange="updateProgress()" /> Completado
+          </label>
+        </div>
+
+        <div class="concept-box">
+          <strong>Regla de Oro de Merge Join:</strong> A diferencia de <em>Lookup</em>, el componente <strong>Merge Join</strong> permite unir dos flujos grandes de orígenes distintos (ej. un CSV y una tabla SQL), pero <strong>EXIGE que ambos flujos lleguen ordenados exactamente por la misma columna clave</strong> (usando el componente <strong>Sort</strong> o <code class="inline">ORDER BY</code> en la consulta origen con <code class="inline">IsSorted=True</code>).
+        </div>
+
+        <ol class="steps-list">
+          <li>En un nuevo <strong>Data Flow Task</strong>, agrega dos <strong>OLE DB Source</strong>:
+            <br>• <strong>Fuente Izquierda:</strong> <code class="inline">dbo.StgVentas_SucursalB</code>
+            <br>• <strong>Fuente Derecha:</strong> <code class="inline">dbo.DimClientes</code>
+          </li>
+          <li>Agrega un componente <strong>Sort</strong> debajo de cada fuente y ordena ambos por <code class="inline">CodigoCliente</code> (Ascending, Sort Order = 1).</li>
+          <li>Arrastra un <strong>Merge Join</strong> y conecta ambos <em>Sort</em> hacia él (elige <em>Merge Join Left Input</em> para las ventas y <em>Merge Join Right Input</em> para los clientes).</li>
+          <li>Abre <strong>Merge Join</strong>:
+            <br>• <strong>Join type:</strong> <code class="inline">Left outer join</code> (conserva todas las ventas aunque el cliente no exista).
+            <br>• Verifica que la línea de unión esté sobre <code class="inline">CodigoCliente</code> y marca las columnas que deseas conservar en la salida (<code class="inline">VentaID</code>, <code class="inline">CodigoCliente</code>, <code class="inline">Monto</code>, <code class="inline">NombreCompleto</code>, <code class="inline">Segmento</code>).
+          </li>
+        </ol>
+      </div>
+
+      <!-- LAB 3.3 -->
+      <div class="card" id="lab-3-3">
+        <div class="card-header">
+          <div class="card-title">Lab 3.3: Union All vs Union Estricto (Deduplicación en SSIS)</div>
+          <label class="check-lab">
+            <input type="checkbox" data-lab="lab-3-3" onchange="updateProgress()" /> Completado
+          </label>
+        </div>
+
+        <div class="concept-box">
+          <strong>Aclaración Técnica Importante:</strong> En SSIS no existe un componente llamado "Union" a secas; el componente nativo se llama <strong>Union All</strong> (combina múltiples flujos verticalmente <strong>sin eliminar duplicados</strong>, igual que <code class="inline">UNION ALL</code> en T-SQL). Si necesitas el comportamiento de un <code class="inline">UNION</code> estricto (eliminando registros repetidos como el <code class="inline">VentaID = 1002</code> de nuestras tablas de prueba), debes colocar un componente <strong>Sort</strong> inmediatamente después marcando la casilla <em>"Remove rows with duplicate sort values"</em>.
+        </div>
+
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Operación SQL</th>
+              <th>Cómo implementarlo en SSIS Data Flow</th>
+              <th>Resultado con nuestros datos de prueba</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="inline">UNION ALL</code></td>
+              <td>Componente <strong>Union All</strong> directamente.</td>
+              <td>Devuelve las 5 filas totales (mantiene el <code class="inline">VentaID 1002</code> duplicado de Sucursal A y B).</td>
+            </tr>
+            <tr>
+              <td><code class="inline">UNION</code> (Distinct)</td>
+              <td><strong>Union All</strong> → <strong>Sort</strong> (marcar <em>Remove rows with duplicate sort values</em> sobre <code class="inline">VentaID</code>).</td>
+              <td>Devuelve 4 filas únicas (elimina la copia repetida del <code class="inline">VentaID 1002</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ol class="steps-list">
+          <li>En un <strong>Data Flow Task</strong>, toma las ventas limpias de <code class="inline">SucursalA</code> (ya convertidas a <code class="inline">INT</code>, <code class="inline">DATE</code> y <code class="inline">DECIMAL</code> como en el Lab 2.2) y las ventas de <code class="inline">SucursalB</code>.</li>
+          <li>Conecta ambas salidas a un componente <strong>Union All</strong>.</li>
+          <li>Abre <strong>Union All</strong> y verifica que las columnas estén alineadas por nombre y tipo de dato exacto (<code class="inline">VentaID</code> con <code class="inline">VentaID_Int</code>, <code class="inline">FechaVenta</code> con <code class="inline">FechaVenta_Date</code>, etc.).</li>
+          <li>Para probar la deduplicación (<code class="inline">UNION</code>), conecta la salida de <em>Union All</em> a un componente <strong>Sort</strong>, marca <code class="inline">VentaID</code> y activa abajo la casilla <strong>Remove rows with duplicate sort values</strong>.</li>
+          <li>Finalmente, envía el flujo hacia un <strong>OLE DB Destination</strong> apuntando a <code class="inline">dbo.FactVentas_Final</code> y ejecuta el paquete (<kbd>F5</kbd>).</li>
+        </ol>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // Toggle Sidebar on Mobile
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function closeSidebarMobile() {
+      if (window.innerWidth <= 860) {
+        document.getElementById('sidebar').classList.remove('open');
+      }
+    }
+
+    // Copy Code Button
+    function copyCode(btn) {
+      const codeBlock = btn.closest('.code-wrapper').querySelector('pre');
+      const text = codeBlock.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.innerText;
+        btn.innerText = '¡Copiado!';
+        btn.style.background = '#16a34a';
+        btn.style.borderColor = '#22c55e';
+        setTimeout(() => {
+          btn.innerText = original;
+          btn.style.background = '';
+          btn.style.borderColor = '';
+        }, 1800);
+      });
+    }
+
+    // Filter by Day Pills
+    function filterDay(day, pillBtn) {
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      pillBtn.classList.add('active');
+
+      document.querySelectorAll('.day-section').forEach(sec => {
+        if (day === 'all' || sec.getAttribute('data-day') === day) {
+          sec.style.display = 'block';
+        } else {
+          sec.style.display = 'none';
+        }
+      });
+    }
+
+    // Live Search Filter
+    function filterContent() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      document.querySelectorAll('.card').forEach(card => {
+        const text = card.innerText.toLowerCase();
+        card.style.display = text.includes(query) ? 'block' : 'none';
+      });
+    }
+
+    // Save & Load Lab Progress in LocalStorage
+    const STORAGE_KEY = 'ssis_csharp_lab_progress_v1';
+
+    function updateProgress() {
+      const checkboxes = document.querySelectorAll('.check-lab input[type="checkbox"]');
+      const state = {};
+      let completed = 0;
+
+      checkboxes.forEach(cb => {
+        const id = cb.getAttribute('data-lab');
+        state[id] = cb.checked;
+        if (cb.checked) completed++;
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+      const total = checkboxes.length;
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+      document.getElementById('progress-text').innerText = `${completed} / ${total}`;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+    }
+
+    function loadProgress() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+      try {
+        const state = JSON.parse(saved);
+        document.querySelectorAll('.check-lab input[type="checkbox"]').forEach(cb => {
+          const id = cb.getAttribute('data-lab');
+          if (state[id]) cb.checked = true;
+        });
+        updateProgress();
+      } catch (e) {
+        console.error('Error leyendo progreso guardado:', e);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadProgress);
+  </script>
+</body>
+</html>
